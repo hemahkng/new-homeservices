@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.angular/
+**/e2e/shots/
+projects/*/android/app/build/
+projects/*/android/build/
+projects/*/android/.gradle/
+projects/*/android/local.properties
+projects/*/android/app/google-services.json
+projects/*/ios/App/App/GoogleService-Info.plist

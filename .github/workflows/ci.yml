@@ -1,0 +1,42 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_PASSWORD: postgres, POSTGRES_DB: homeservices }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 10
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx tsc --noEmit -p tsconfig.json
+      - run: npm run db:migrate
+      - run: npm test -- --forceExit
+      - run: npm run api:build
+      - run: npm ci && npm run build
+        working-directory: apps/web
+  containers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start a whole server and ask whether it is well
+        run: |
+          s() { openssl rand -hex 24; }
+          sed -e 's/^DOMAIN=.*/DOMAIN=localhost/' -e 's/^ACME_EMAIL=.*/ACME_EMAIL=ci@example.in/' -e 's/^FIRST_ADMIN_MOBILE=.*/FIRST_ADMIN_MOBILE=9444400001/' \
+              -e "s/^DB_OWNER_PASSWORD=.*/DB_OWNER_PASSWORD=$(s)/" -e "s/^DB_APP_PASSWORD=.*/DB_APP_PASSWORD=$(s)/" -e "s/^REDIS_PASSWORD=.*/REDIS_PASSWORD=$(s)/" \
+              -e "s/^JWT_SECRET=.*/JWT_SECRET=$(s)/" -e "s#^APP_ENCRYPTION_KEY=.*#APP_ENCRYPTION_KEY=$(openssl rand -base64 32)#" -e "s/^BACKUP_PASSPHRASE=.*/BACKUP_PASSPHRASE=$(s)/" infra/server.env.example > infra/server.env
+          mkdir -p infra/secrets infra/backups infra/rclone
+          docker compose -f infra/compose.yml --env-file infra/server.env up -d --build --wait --wait-timeout 300 postgres redis api web backup
+          curl -fsk --retry 10 --retry-all-errors https://localhost/api/v1/health
+          docker compose -f infra/compose.yml --env-file infra/server.env exec -T backup backup.sh

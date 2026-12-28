@@ -1,0 +1,83 @@
+# A whole server on one machine: database, Redis, API, the three websites with HTTPS, and a daily backup.
+#   cp infra/server.env.example infra/server.env   → fill in
+#   docker compose -f infra/compose.yml --env-file infra/server.env up -d --build
+name: homeservices
+x-log: &log
+  logging: { driver: json-file, options: { max-size: 20m, max-file: "5" } }
+  restart: unless-stopped
+
+services:
+  postgres:
+    <<: *log
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: ${DB_OWNER_PASSWORD:?missing in server.env}
+      POSTGRES_DB: homeservices
+    volumes: [db:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U postgres -d homeservices"], interval: 5s, retries: 20 }
+
+  redis:
+    <<: *log
+    image: redis:7-alpine
+    # Waiting messages and logins survive a restart; nothing is thrown away when memory is short
+    command: redis-server --appendonly yes --maxmemory 400mb --maxmemory-policy noeviction --requirepass ${REDIS_PASSWORD:?missing in server.env}
+    environment: { REDISCLI_AUTH: "${REDIS_PASSWORD}" }
+    volumes: [redis:/data]
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 5s, retries: 20 }
+
+  setup:
+    build: { context: .., dockerfile: infra/Dockerfile.api }
+    image: homeservices-api
+    command: node dist/scripts/setup.js
+    environment:
+      DATABASE_OWNER_URL: postgres://postgres:${DB_OWNER_PASSWORD}@postgres:5432/homeservices
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD:?missing in server.env}
+      FIRST_ADMIN_MOBILE: ${FIRST_ADMIN_MOBILE:?missing in server.env}
+      FIRST_ADMIN_NAME: ${FIRST_ADMIN_NAME:-HQ Admin}
+      JWT_SECRET: not-used-here
+      APP_ENCRYPTION_KEY: ${APP_ENCRYPTION_KEY:?missing in server.env}
+    depends_on: { postgres: { condition: service_healthy } }
+
+  api:
+    <<: *log
+    build: { context: .., dockerfile: infra/Dockerfile.api }
+    image: homeservices-api
+    env_file: [server.env]
+    environment:
+      DATABASE_URL: postgres://hs_app:${DB_APP_PASSWORD}@postgres:5432/homeservices
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379
+      PUBLIC_API_URL: https://api.${DOMAIN:?missing in server.env}
+      CUSTOMER_URL: https://${DOMAIN}
+      CORS_ORIGINS: https://${DOMAIN},https://partner.${DOMAIN},https://office.${DOMAIN},https://localhost,capacitor://localhost
+      TRUST_PROXY: "1"
+      STORAGE_DIR: /data/storage
+    volumes: ["files:/data/storage", "./secrets:/app/secrets:ro"]
+    depends_on:
+      setup: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    healthcheck: { test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/v1/health"], interval: 20s, timeout: 5s, retries: 3, start_period: 20s }
+
+  web:
+    <<: *log
+    build: { context: .., dockerfile: infra/Dockerfile.web }
+    environment: { DOMAIN: "${DOMAIN}", ACME_EMAIL: "${ACME_EMAIL:?missing in server.env}" }
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes: [caddy:/data]
+    depends_on: { api: { condition: service_healthy } }
+
+  backup:
+    <<: *log
+    build: { context: ., dockerfile: Dockerfile.backup }
+    environment:
+      PGHOST: postgres
+      PGUSER: postgres
+      PGPASSWORD: ${DB_OWNER_PASSWORD}
+      PGDATABASE: homeservices
+      BACKUP_PASSPHRASE: ${BACKUP_PASSPHRASE:?missing in server.env}
+      BACKUP_REMOTE: ${BACKUP_REMOTE:-}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
+      TZ: Asia/Kolkata
+    volumes: ["files:/data/storage:ro", "./backups:/backups", "./rclone:/config/rclone"]
+    depends_on: { postgres: { condition: service_healthy } }
+
+volumes: { db: {}, redis: {}, files: {}, caddy: {} }

@@ -1,0 +1,16 @@
+**/node_modules
+**/dist
+**/.angular
+**/shots
+.git
+**/.env
+**/server.env
+infra/secrets
+infra/backups
+infra/rclone
+**/storage
+*.rdb
+apps/web/projects/*/android
+apps/web/projects/*/ios
+logs
+.local

@@ -1,0 +1,160 @@
+@use '@fontsource-variable/catamaran/wght.css' as *;
+@use '@fontsource/hind-madurai/400.css' as *;
+@use '@fontsource/hind-madurai/500.css' as *;
+@use '@fontsource/hind-madurai/600.css' as *;
+@use '@fontsource/hind-guntur/400.css' as *;
+@use '@fontsource/hind-guntur/500.css' as *;
+@use '@fontsource/hind-guntur/600.css' as *;
+@use '@fontsource/hind-mysuru/400.css' as *;
+@use '@fontsource/hind-mysuru/500.css' as *;
+@use '@fontsource/hind-mysuru/600.css' as *;
+@use '@fontsource/hind/400.css' as *;
+@use '@fontsource/hind/500.css' as *;
+@use '@fontsource/hind/600.css' as *;
+@use '@fontsource-variable/noto-sans-malayalam/wght.css' as *;
+@use '@ionic/angular/css/core.css' as *;
+@use '@ionic/angular/css/normalize.css' as *;
+@use '@ionic/angular/css/structure.css' as *;
+@use '@ionic/angular/css/typography.css' as *;
+
+/* Hind was drawn for screens and exists for Tamil, Telugu, Kannada and Devanagari; Malayalam uses Noto Sans.
+   --brinjal is the colour of the app (blue for customers, petrol for vendors, office blue), --turmeric the colour of waiting. */
+/* Catamaran's own digits hang below the line; prices need digits that all stand the same height. */
+@font-face { font-family: 'Digits'; font-weight: 500 900; font-display: swap; src: url('../../../node_modules/@fontsource/hind/files/hind-latin-700-normal.woff2') format('woff2'); unicode-range: U+30-39, U+2C, U+2E, U+2D; }
+@font-face { font-family: 'Digits'; font-weight: 400; font-display: swap; src: url('../../../node_modules/@fontsource/hind/files/hind-latin-400-normal.woff2') format('woff2'); unicode-range: U+30-39, U+2C, U+2E, U+2D; }
+:root {
+  --ink: #17202e;
+  --muted: #5a6678;
+  --line: #e4e8ee;
+  --paper: #f6f8fb;
+  --card: #ffffff;
+  --brinjal: #1557c0;
+  --brinjal-deep: #0f2747;
+  --brinjal-soft: #e8f0fc;
+  --turmeric: #ffb224;
+  --turmeric-soft: #fff3d9;
+  --go: #0b7a4b;
+  --go-soft: #dff7ea;
+  --work: #2457c5;
+  --work-soft: #e4edff;
+  --bad: #c0253a;
+  --bad-soft: #fde8ec;
+  --edge: #aeb8c6;
+  --star: #d98a00;
+  --radius: 16px;
+  /* Evening light: the deep colour of the app, with two glows in it */
+  --hero: #12305a;
+  --bar: #fff;
+  --press: #1557c0;
+  --display: 'Digits', 'Catamaran Variable', 'Hind Guntur', 'Hind Mysuru', 'Hind', 'Noto Sans Malayalam Variable', sans-serif;
+  --lift: 0 1px 2px rgb(23 32 46 / 0.05), 0 8px 24px -14px rgb(23 32 46 / 0.22);
+
+  --ion-font-family: 'Hind Madurai', 'Hind Guntur', 'Hind Mysuru', 'Hind', 'Noto Sans Malayalam Variable', system-ui, sans-serif;
+  --ion-background-color: var(--paper);
+  --ion-text-color: var(--ink);
+  --ion-toolbar-background: var(--bar);
+  --ion-toolbar-color: var(--ink);
+  --ion-tab-bar-background: var(--card);
+  --ion-tab-bar-border-color: var(--line);
+  --ion-tab-bar-color: var(--muted);
+  --ion-tab-bar-color-selected: var(--brinjal);
+  color-scheme: light;
+}
+
+body { font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased; overflow-wrap: break-word; }
+html.voice body { font-size: 19px; }
+
+h1, h2, h3, p { margin: 0; }
+h1 { font-family: var(--display); font-size: 1.75em; font-weight: 750; line-height: 1.22; }
+h2 { font-family: var(--display); font-size: 1.22em; font-weight: 700; line-height: 1.3; }
+h3 { font-size: 1em; font-weight: 600; line-height: 1.35; }
+b, strong { font-weight: 600; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--work); outline-offset: 2px; }
+
+.wrap { width: 100%; max-width: 680px; margin: 0 auto; padding: 18px 16px 28px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-content: start; }
+.wrap.wide { max-width: 1080px; gap: 28px; }
+.stack { display: grid; gap: 10px; }
+.row { display: flex; align-items: center; gap: 12px; }
+.grow { flex: 1; min-width: 0; }
+.muted { color: var(--muted); }
+.small { font-size: 0.86em; }
+.num { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+.center { text-align: center; }
+
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--lift); }
+.card.pad0 { padding: 0; overflow: hidden; }
+.card.pad0 > * + * { border-top: 1px solid var(--line); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 48px; padding: 10px 22px; border: 0; border-radius: 14px;
+  font-weight: 600; line-height: 1.25; background: var(--brinjal); color: #fff; text-decoration: none; text-align: center;
+}
+.btn:not(.light, .quiet, .danger) { background: var(--press);  }
+.btn { transition: transform 0.12s, filter 0.12s; }
+.btn:not(:disabled):hover { filter: brightness(1.06); }
+.btn:not(:disabled):active { transform: scale(0.98); }
+.btn.block { width: 100%; }
+.btn.light { background: var(--card); color: var(--brinjal); box-shadow: inset 0 0 0 1px var(--edge); }
+.btn.sun { background: var(--brinjal); color: #fff; }
+.btn.quiet { background: transparent; color: var(--brinjal); min-height: 44px; padding: 8px 12px; }
+.btn.danger { background: transparent; color: var(--bad); min-height: 44px; }
+.btn:not(.light, .quiet, .danger) hs-icon { color: inherit !important; }
+.btn:disabled { opacity: 0.5; box-shadow: none !important; cursor: default; }
+html.voice .btn:not(.quiet) { min-height: 62px; font-size: 1.08em; }
+
+.field { display: grid; gap: 6px; }
+.field > span { font-weight: 600; font-size: 0.92em; }
+.field input {
+  width: 100%; min-height: 50px; padding: 10px 14px; background: var(--card);
+  border: 1px solid var(--edge); border-radius: 14px;
+}
+.field input:focus { outline: none; border-color: var(--brinjal); box-shadow: 0 0 0 3px var(--brinjal-soft); }
+
+.dock {
+  position: sticky; bottom: 0; z-index: 5; background: rgb(255 255 255 / 0.86); backdrop-filter: blur(16px); box-shadow: 0 -10px 30px -18px rgb(16 22 58 / 0.4);
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); 
+}
+.dock > div { max-width: 648px; margin: 0 auto; display: flex; align-items: center; gap: 14px; }
+
+.note { border-radius: 14px; padding: 12px 14px; background: var(--turmeric-soft); }
+.note.bad { background: var(--bad-soft); color: var(--bad); }
+
+ion-header { background: var(--bar); border-bottom: 1px solid var(--line); }
+ion-toolbar { --min-height: 58px; --padding-start: 6px; --padding-end: 6px; }
+ion-tab-bar { height: 68px; box-shadow: 0 -10px 30px -18px rgb(16 22 58 / 0.4); }
+ion-tab-button { position: relative; }
+ion-tab-button.tab-selected::before { content: ''; position: absolute; top: 8px; left: 50%; margin-left: -28px; width: 56px; height: 32px; border-radius: 16px; background: var(--brinjal-soft); }
+ion-tab-button hs-icon { position: relative; }
+ion-tab-button { font-weight: 500; font-size: 12px; max-width: 168px; }
+ion-tab-button.tab-selected { font-weight: 600; }
+html.voice hs-icon svg { zoom: 1.25; }
+html.voice ion-tab-button { font-size: 15px; }
+ion-modal.talk { --height: auto; --border-radius: 20px 20px 0 0; --background: var(--card); align-items: flex-end; --max-width: 680px; }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }
+
+.hs-mark { display: grid !important; place-items: center; font-size: 22px; line-height: 1; border-radius: 50%; background: #fff; border: 2px solid var(--brinjal); color: var(--brinjal); }
+.hs-mark { box-shadow: 0 6px 16px rgb(16 22 58 / 0.35); }
+.hs-mark.bike.glide { transition: transform 1.2s linear; }
+.hs-mark.bike { border-color: var(--go); color: var(--go); }
+/* The tip stands on the exact spot */
+.hs-drop span { position: relative; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--brinjal); color: #fff; border: 3px solid #fff; box-shadow: 0 3px 10px rgb(16 22 58 / 0.45); }
+.hs-drop span::after { content: ''; position: absolute; left: 50%; top: 32px; margin-left: -7px; border: 7px solid transparent; border-top: 13px solid var(--brinjal); }
+.leaflet-container { font: inherit; } .leaflet-container .leaflet-control-attribution { font-size: 10px; background: rgb(255 255 255 / 0.75); }
+.leaflet-container .leaflet-control-zoom a { width: 38px; height: 38px; line-height: 36px; }
+hs-speak:empty { display: none; }
+.count { min-width: 28px; height: 28px; padding: 0 8px; border-radius: 14px; background: var(--bad); color: #fff; font-weight: 600; display: inline-grid; place-items: center; }
+
+/* A band in the evening colour, for the top of a page */
+.hero-band { position: relative; overflow: hidden; color: #fff; background: var(--hero); }
+.hero-band .muted, .hero-band p { color: rgb(255 255 255 / 0.78); }
+/* How far a booking is: one piece per step */
+.track { display: flex; gap: 6px; }
+.track i { flex: 1; height: 6px; border-radius: 3px; background: rgb(255 255 255 / 0.2); overflow: hidden; }
+.track i.done { background: linear-gradient(90deg, #6ee7b7, #34d399); }
+.track i.now { background: linear-gradient(90deg, #6ee7b7, #34d399, #fff, #34d399); background-size: 300% 100%; animation: run 2.4s linear infinite; }
+@keyframes run { from { background-position: 100% 0; } to { background-position: -200% 0; } }
+.pulse { position: relative; } .pulse::before, .pulse::after { content: ''; position: absolute; inset: 0; border-radius: inherit; border: 2px solid currentColor; animation: ring 2.6s ease-out infinite; } .pulse::after { animation-delay: 1.3s; }
+@keyframes ring { from { transform: scale(1); opacity: 0.7; } to { transform: scale(1.45); opacity: 0; } }

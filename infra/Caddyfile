@@ -1,0 +1,65 @@
+{
+	email {$ACME_EMAIL}
+}
+
+(common) {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		Content-Security-Policy "frame-ancestors 'none'"
+		-Server
+	}
+}
+
+(api) {
+	# Longest upload: a photo or a paper
+	request_body {
+		max_size 20MB
+	}
+	# One proxy in front of the API: the visitor's address cannot be made up
+	reverse_proxy api:3000 {
+		header_up X-Forwarded-For {remote_host}
+	}
+}
+
+(site) {
+	import common
+	handle /api/v1/* {
+		import api
+	}
+	handle {
+		root * {args[0]}
+		# Files with a fingerprint in the name never change; everything else is asked for again
+		@fixed path_regexp -[A-Z0-9]{8}\.(js|css|woff2)$
+		@other not path_regexp -[A-Z0-9]{8}\.(js|css|woff2)$
+		header @fixed Cache-Control "public, max-age=31536000, immutable"
+		header @other Cache-Control no-cache
+		try_files {path} /index.html
+		file_server
+	}
+}
+
+{$DOMAIN} {
+	import site /srv/customer
+}
+www.{$DOMAIN} {
+	redir https://{$DOMAIN}{uri} permanent
+}
+partner.{$DOMAIN} {
+	import site /srv/vendor
+}
+office.{$DOMAIN} {
+	import site /srv/staff
+	header X-Robots-Tag noindex
+}
+api.{$DOMAIN} {
+	import common
+	handle /api/v1/* {
+		import api
+	}
+	handle {
+		respond 404
+	}
+}

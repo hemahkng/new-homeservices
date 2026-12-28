@@ -1,0 +1,19 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "../../dist",
+    "rootDir": "../.."
+  },
+  "include": [
+    "src/**/*.ts",
+    "../../libs/shared/src/**/*.ts",
+    "../../scripts/base.ts",
+    "../../scripts/migrate.ts",
+    "../../scripts/setup.ts",
+    "../../scripts/login-code.ts"
+  ],
+  "exclude": [
+    "**/*.spec.ts",
+    "**/*.e2e.ts"
+  ]
+}

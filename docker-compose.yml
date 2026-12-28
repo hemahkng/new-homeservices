@@ -1,0 +1,18 @@
+# Local development: PostgreSQL 16 and Redis 7. Run the API on your machine with `npm run api:dev`.
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: homeservices
+    ports: ["${DB_PORT:-5432}:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 10
+  redis:
+    image: redis:7
+    ports: ["${REDIS_PORT:-6379}:6379"]
+volumes:
+  pgdata:

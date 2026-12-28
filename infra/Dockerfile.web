@@ -1,0 +1,14 @@
+FROM node:24-alpine AS build
+WORKDIR /app
+COPY apps/web/package*.json apps/web/
+RUN cd apps/web && npm ci
+COPY libs libs
+COPY tsconfig*.json ./
+COPY apps/web apps/web
+RUN cd apps/web && npm run build
+
+FROM caddy:2-alpine
+COPY infra/Caddyfile /etc/caddy/Caddyfile
+COPY --from=build /app/apps/web/dist/customer/browser /srv/customer
+COPY --from=build /app/apps/web/dist/vendor/browser /srv/vendor
+COPY --from=build /app/apps/web/dist/staff/browser /srv/staff

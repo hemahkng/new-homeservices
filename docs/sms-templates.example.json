@@ -1,0 +1,59 @@
+{
+  "otp": {
+    "en": ""
+  },
+  "order.booked": {
+    "en": ""
+  },
+  "order.assigned": {
+    "en": ""
+  },
+  "order.vendor_changed": {
+    "en": ""
+  },
+  "order.on_the_way": {
+    "en": ""
+  },
+  "order.extra_needs_approval": {
+    "en": ""
+  },
+  "order.completed": {
+    "en": ""
+  },
+  "order.stage_due": {
+    "en": ""
+  },
+  "order.amount_changed": {
+    "en": ""
+  },
+  "order.refunded": {
+    "en": ""
+  },
+  "complaint.resolved": {
+    "en": ""
+  },
+  "job.assigned": {
+    "en": ""
+  },
+  "job.cancelled": {
+    "en": ""
+  },
+  "vendor.paid": {
+    "en": ""
+  },
+  "vendor.cash_received": {
+    "en": ""
+  },
+  "vendor.approved": {
+    "en": ""
+  },
+  "vendor.papers_rejected": {
+    "en": ""
+  },
+  "vendor.move_approved": {
+    "en": ""
+  },
+  "vendor.move_refused": {
+    "en": ""
+  }
+}

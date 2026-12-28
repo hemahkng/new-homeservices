@@ -1,0 +1,5 @@
+-keepattributes *Annotation*
+-keepattributes JavascriptInterface
+-keepclassmembers class * { @android.webkit.JavascriptInterface <methods>; }
+-dontwarn com.razorpay.**
+-keep class com.razorpay.** { *; }

@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.env
+*.log
+coverage/
+storage/
+dump.rdb
+secrets/
+infra/server.env
+infra/secrets/
+infra/backups/
+infra/rclone/
+logs/
+.local
+
+.angular/
+old-design-backup.zip
